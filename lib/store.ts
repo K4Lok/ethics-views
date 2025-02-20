@@ -4,7 +4,7 @@ interface DilemmaState {
   currentDilemmaId: string | null;
   selectedOption: string | null;
   setCurrentDilemma: (id: string) => void;
-  setSelectedOption: (id: string) => void;
+  setSelectedOption: (id: string | null) => void;
   resetSelection: () => void;
 }
 

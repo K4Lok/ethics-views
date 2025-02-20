@@ -198,7 +198,7 @@ export default function Home() {
           <div className="w-full py-32 bg-primary/5 -mx-4 px-4 text-center">
             <h2 className="text-4xl font-bold mb-8">Ready to Challenge Your Mind?</h2>
             <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-              Start your journey into ethical exploration with Ethics Views. Whether you're looking to learn, 
+              Start your journey into ethical exploration with Ethics Views. Whether you&apos;re looking to learn, 
               debate, or simply reflect, our app is designed for every curious mind.
             </p>
             <Button
