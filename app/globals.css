@@ -98,3 +98,14 @@
     @apply absolute inset-0 bg-primary/5 -z-10;
   }
 }
+
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
