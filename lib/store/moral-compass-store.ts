@@ -1,10 +1,6 @@
 import { create } from 'zustand';
-import { dilemmas } from '../data/dilemma';
 import { theoryCategories } from '../data/category';
 import { Dilemma } from '@/lib/types/moral-compass';
-
-// Import CONFIG from the page
-import { CONFIG } from '@/app/moral-compass/page';
 
 type MoralCompassStore = {
   currentDilemmaIndex: number;
@@ -26,11 +22,11 @@ export const useMoralCompassStore = create<MoralCompassStore>((set, get) => ({
   isComplete: false,
   gameDilemmas: [],
 
-  setGameDilemmas: (selectedDilemmas) => {
-    set({ gameDilemmas: selectedDilemmas });
+  setGameDilemmas: (dilemmas) => {
+    set({ gameDilemmas: dilemmas });
   },
 
-  setSelectedOption: (dilemmaId: string, optionId: string) => {
+  setSelectedOption: (dilemmaId, optionId) => {
     set((state) => ({
       selectedOptions: {
         ...state.selectedOptions,
@@ -42,7 +38,7 @@ export const useMoralCompassStore = create<MoralCompassStore>((set, get) => ({
   nextDilemma: () => {
     set((state) => {
       const nextIndex = state.currentDilemmaIndex + 1;
-      const isComplete = nextIndex >= CONFIG.QUESTION_COUNT;
+      const isComplete = nextIndex >= state.gameDilemmas.length;
       
       if (isComplete) {
         get().calculateScores();
@@ -56,26 +52,30 @@ export const useMoralCompassStore = create<MoralCompassStore>((set, get) => ({
   },
 
   calculateScores: () => {
-    const scores: Record<string, number> = {};
-    
-    // Initialize scores for all categories with base score of 1
-    theoryCategories.forEach(category => {
-      scores[category.id] = 1; // Start with 1 point
-    });
+    set((state) => {
+      const scores: Record<string, number> = {};
+      
+      // Initialize scores for all categories with base score of 1
+      theoryCategories.forEach(category => {
+        scores[category.id] = 1; // Start with 1 point
+      });
 
-    // Calculate additional scores based on selected options
-    Object.entries(get().selectedOptions).forEach(([dilemmaId, optionId]) => {
-      const dilemma = get().gameDilemmas.find(d => d.id === dilemmaId);
-      const option = dilemma?.options.find(o => o.id === optionId);
-      if (option) {
-        const categoryId = theoryCategories.find(c => c.name === option.category)?.id;
-        if (categoryId) {
-          scores[categoryId] = scores[categoryId] + 1;
-        }
-      }
-    });
+      // Calculate additional scores based on selected options
+      Object.entries(state.selectedOptions).forEach(([dilemmaId, optionId]) => {
+        const dilemma = state.gameDilemmas.find(d => d.id === dilemmaId);
+        if (!dilemma) return;
 
-    set({ categoryScores: scores });
+        const selectedOption = dilemma.options.find(o => o.id === optionId);
+        if (!selectedOption) return;
+
+        const category = theoryCategories.find(c => c.name === selectedOption.category);
+        if (!category) return;
+
+        scores[category.id] = (scores[category.id] || 0) + 1;
+      });
+
+      return { categoryScores: scores };
+    });
   },
 
   reset: () => {
