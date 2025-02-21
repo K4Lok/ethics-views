@@ -1,4 +1,4 @@
-import { Brain, ArrowRight, Lightbulb, BookOpen, Users, Sparkles, MessageSquare } from 'lucide-react';
+import { Brain, ArrowRight, Lightbulb, BookOpen, Users, Sparkles, MessageSquare, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/site-header';
@@ -22,8 +22,7 @@ export default function Home() {
               </span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-[800px] mx-auto leading-relaxed">
-              Delve into thought-provoking moral dilemmas, discover the philosophies behind each choice, 
-              and unlock a deeper understanding of your own values.
+              Engage in thought-provoking moral dilemmas and uncover the ethical principles that shape your decisions.
             </p>
             <div className="flex items-center justify-center mt-8">
               <Button
@@ -31,9 +30,9 @@ export default function Home() {
                 size="lg"
                 className="text-lg px-12 py-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
               >
-                <Link href="/dilemmas">
+                <Link href="/moral-compass">
                   <span className="flex items-center">
-                    Try a Dilemma Now
+                    Discover Your Morality
                     <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </span>
                 </Link>
@@ -49,32 +48,31 @@ export default function Home() {
             </div>
             <h2 className="text-3xl font-bold mb-6">What Is Ethics Views?</h2>
             <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-              Ethics Views is an innovative, AI-powered application that challenges you with one moral dilemma at a time. 
-              Each dilemma comes with multiple choice options – each representing a distinct philosophical viewpoint, 
-              from Utilitarianism to Deontology. Our app not only helps you reflect on ethical decisions but also 
-              teaches you the core ideas behind each philosophy.
+              Ethics Views is an interactive platform designed to challenge and refine your ethical perspective. 
+              Explore real-world moral dilemmas, understand the philosophical theories behind your choices, 
+              and expand your knowledge with key ethical concepts.
             </p>
             
             <div className="grid md:grid-cols-3 gap-6">
               <div className="flex flex-col items-center p-4 rounded-lg bg-primary/5">
                 <BookOpen className="h-8 w-8 text-primary mb-3" />
-                <h3 className="font-bold mb-2">Pre-Generated Content</h3>
+                <h3 className="font-bold mb-2">Pre-Generated Dilemmas</h3>
                 <p className="text-sm text-muted-foreground text-center">
-                  Enjoy a curated collection of moral dilemmas designed to spark meaningful reflection.
+                  Explore a collection of curated ethical dilemmas designed to spark reflection and debate.
                 </p>
               </div>
               <div className="flex flex-col items-center p-4 rounded-lg bg-primary/5">
                 <MessageSquare className="h-8 w-8 text-primary mb-3" />
-                <h3 className="font-bold mb-2">Instant Feedback</h3>
+                <h3 className="font-bold mb-2">Instant Ethical Analysis</h3>
                 <p className="text-sm text-muted-foreground text-center">
-                  Discover which philosophical stance your decision aligns with and learn why.
+                  See which ethical school of thought your choices align with and why.
                 </p>
               </div>
               <div className="flex flex-col items-center p-4 rounded-lg bg-primary/5">
                 <Sparkles className="h-8 w-8 text-primary mb-3" />
-                <h3 className="font-bold mb-2">Interactive Vocabulary</h3>
+                <h3 className="font-bold mb-2">Interactive Theories</h3>
                 <p className="text-sm text-muted-foreground text-center">
-                  Hover over key terms to get definitions and historical context at a glance.
+                  Hover over key terms for instant explanations and explore philosophical frameworks.
                 </p>
               </div>
             </div>
