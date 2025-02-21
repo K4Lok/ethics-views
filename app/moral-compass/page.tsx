@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RefreshCcw } from "lucide-react";
@@ -68,34 +68,47 @@ export default function MoralCompassPage() {
     reset,
   } = useMoralCompassStore();
 
-  // Add a state to track initial loading
   const [isInitializing, setIsInitializing] = useState(true);
 
-  // Update the initialization effect
-  useEffect(() => {
-    if (gameDilemmas.length === 0) {
-      let availableDilemmas = [...dilemmas];
-      const selectedDilemmas = [];
-      
-      for (let i = 0; i < CONFIG.QUESTION_COUNT; i++) {
-        if (availableDilemmas.length === 0) {
-          availableDilemmas = [...dilemmas];
-        }
-        
-        const randomIndex = Math.floor(Math.random() * availableDilemmas.length);
-        const dilemma = availableDilemmas.splice(randomIndex, 1)[0];
-        
-        const shuffledOptions = [...dilemma.options].sort(() => 0.5 - Math.random());
-        selectedDilemmas.push({
-          ...dilemma,
-          options: shuffledOptions,
-        });
+  // Move dilemma initialization to a separate function
+  const initializeDilemmas = useCallback(() => {
+    let availableDilemmas = [...dilemmas];
+    const selectedDilemmas = [];
+    
+    for (let i = 0; i < CONFIG.QUESTION_COUNT; i++) {
+      if (availableDilemmas.length === 0) {
+        availableDilemmas = [...dilemmas];
       }
       
-      setGameDilemmas(selectedDilemmas);
+      const randomIndex = Math.floor(Math.random() * availableDilemmas.length);
+      const dilemma = availableDilemmas.splice(randomIndex, 1)[0];
+      
+      const shuffledOptions = [...dilemma.options].sort(() => 0.5 - Math.random());
+      selectedDilemmas.push({
+        ...dilemma,
+        options: shuffledOptions,
+      });
     }
+    
+    setGameDilemmas(selectedDilemmas);
     setIsInitializing(false);
-  }, [gameDilemmas.length, setGameDilemmas]);
+  }, [setGameDilemmas]);
+
+  // Initial load
+  useEffect(() => {
+    if (gameDilemmas.length === 0) {
+      initializeDilemmas();
+    } else {
+      setIsInitializing(false);
+    }
+  }, [gameDilemmas.length, initializeDilemmas]);
+
+  // Handle reset
+  const handleReset = useCallback(() => {
+    setIsInitializing(true);
+    reset();
+    initializeDilemmas();
+  }, [reset, initializeDilemmas]);
 
   console.log(gameDilemmas);
 
@@ -302,7 +315,7 @@ export default function MoralCompassPage() {
 
         {/* Action Button */}
         <Button
-          onClick={reset}
+          onClick={handleReset}
           variant="outline"
           className="w-full py-6 text-lg hover:bg-primary hover:text-primary-foreground transition-colors"
         >
