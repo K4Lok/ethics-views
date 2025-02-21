@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RefreshCcw } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import Image from "next/image";
 
 import { dilemmas } from "@/lib/data/dilemma";
 import { theoryCategories } from "@/lib/data/category";
@@ -17,10 +18,11 @@ import {
   Radar,
   ResponsiveContainer,
 } from "recharts";
+import { EthicalCategory } from "@/lib/types/moral-compass";
 
 // Add configuration constants at the top
 export const CONFIG = {
-  QUESTION_COUNT: Math.min(10, dilemmas.length), // Ensure we don't exceed available dilemmas
+  QUESTION_COUNT: Math.min(3, dilemmas.length), // Ensure we don't exceed available dilemmas
 } as const;
 
 // Add these styles at the top of the component to ensure the chart container is visible
@@ -37,6 +39,22 @@ const chartColors = {
   fill: "hsl(var(--primary))",
 };
 
+// First, let's fix the image mapping
+const getCategoryImage = (category: EthicalCategory) => {
+  switch (category) {
+    case EthicalCategory.OUTCOME:
+      return "/assets/outcome.webp";
+    case EthicalCategory.RULE:
+      return "/assets/rule.webp";
+    case EthicalCategory.CHARACTER:
+      return "/assets/character.webp";
+    case EthicalCategory.SOCIETY:
+      return "/assets/social.webp";
+    default:
+      return "/assets/outcome.webp";
+  }
+};
+
 export default function MoralCompassPage() {
   const {
     currentDilemmaIndex,
@@ -50,15 +68,16 @@ export default function MoralCompassPage() {
     reset,
   } = useMoralCompassStore();
 
-  // Initialize dilemmas once on mount
+  // Add a state to track initial loading
+  const [isInitializing, setIsInitializing] = useState(true);
+
+  // Update the initialization effect
   useEffect(() => {
     if (gameDilemmas.length === 0) {
-      // If we need more dilemmas than available, we'll cycle through them
       let availableDilemmas = [...dilemmas];
       const selectedDilemmas = [];
       
       for (let i = 0; i < CONFIG.QUESTION_COUNT; i++) {
-        // Replenish available dilemmas if we run out
         if (availableDilemmas.length === 0) {
           availableDilemmas = [...dilemmas];
         }
@@ -75,13 +94,14 @@ export default function MoralCompassPage() {
       
       setGameDilemmas(selectedDilemmas);
     }
+    setIsInitializing(false);
   }, [gameDilemmas.length, setGameDilemmas]);
 
   console.log(gameDilemmas);
 
   // Show loading state if dilemmas aren't ready or currentDilemma is undefined
   const currentDilemma = gameDilemmas[currentDilemmaIndex];
-  if (gameDilemmas.length === 0 || !currentDilemma) {
+  if (isInitializing) {
     return (
       <>
         <SiteHeader />
@@ -143,61 +163,151 @@ export default function MoralCompassPage() {
       (categoryScores[curr.id] > categoryScores[prev.id] ? curr : prev)
     );
 
+    // Create sorted category cards
+    const categoryCards = [
+      {
+        id: EthicalCategory.OUTCOME,
+        score: Math.round((categoryScores["1"] || 1) / (CONFIG.QUESTION_COUNT + 1) * 100)
+      },
+      {
+        id: EthicalCategory.RULE,
+        score: Math.round((categoryScores["2"] || 1) / (CONFIG.QUESTION_COUNT + 1) * 100)
+      },
+      {
+        id: EthicalCategory.CHARACTER,
+        score: Math.round((categoryScores["3"] || 1) / (CONFIG.QUESTION_COUNT + 1) * 100)
+      },
+      {
+        id: EthicalCategory.SOCIETY,
+        score: Math.round((categoryScores["4"] || 1) / (CONFIG.QUESTION_COUNT + 1) * 100)
+      }
+    ].sort((a, b) => b.score - a.score);
+
+    // Create sorted theory categories
+    const sortedTheoryCategories = [...theoryCategories].sort((a, b) => {
+      const scoreA = Math.round((categoryScores[a.id] || 1) / (CONFIG.QUESTION_COUNT + 1) * 100);
+      const scoreB = Math.round((categoryScores[b.id] || 1) / (CONFIG.QUESTION_COUNT + 1) * 100);
+      return scoreB - scoreA;
+    });
+
     return (
-      <div className="space-y-8">
-        <div className="bg-muted p-6 rounded-lg">
-          <h3 className="text-xl font-semibold mb-4">
-            Your dominant ethical framework is: {dominantCategory.name}
-          </h3>
-          <p className="text-muted-foreground">
-            {dominantCategory.description}
-          </p>
-        </div>
-        <h2 className="text-2xl font-bold text-center">Your Moral Compass</h2>
-        <div className="h-[400px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData} {...chartStyles}>
-              <PolarGrid 
-                gridType="polygon"
-                stroke="hsl(var(--muted-foreground))"
-                strokeOpacity={0.2}
+      <div className="space-y-12">
+        {/* Hero Section with Dominant Category */}
+        <div className="bg-muted/50 rounded-xl overflow-hidden">
+          <div className="px-8 pt-8 text-center">
+            <h2 className="text-3xl font-bold mb-2">Your Ethical Profile</h2>
+            <p className="text-muted-foreground mb-6">
+              Based on your choices, you align most with:
+            </p>
+          </div>
+          
+          <div className="flex flex-col items-center px-8 pb-12">
+            <div className="relative w-56 aspect-[2/3] mb-8">
+              <Image
+                src={getCategoryImage(dominantCategory.name as EthicalCategory)}
+                alt={dominantCategory.name}
+                fill
+                className="object-cover rounded-xl shadow-xl overflow-hidden"
+                priority
               />
-              <PolarAngleAxis
-                dataKey="subject"
-                tick={{ 
-                  fill: 'hsl(var(--foreground))',
-                  fontSize: 14,
-                }}
-                stroke="none"
-              />
-              <Radar
-                name="Ethics Score"
-                dataKey="score"
-                stroke={chartColors.stroke}
-                fill={chartColors.fill}
-                fillOpacity={0.3}
-              />
-            </RadarChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="space-y-4">
-          <h4 className="font-semibold">Your Ethics Breakdown:</h4>
-          {theoryCategories.map((category) => (
-            <div key={category.id} className="flex justify-between items-center">
-              <span>{category.name}</span>
-              <span className="font-mono">
-                {Math.round((categoryScores[category.id] || 1) / (CONFIG.QUESTION_COUNT + 1) * 100)}%
-              </span>
             </div>
-          ))}
+            <div className="text-center max-w-2xl">
+              <h3 className="text-2xl font-bold text-primary mb-2">{dominantCategory.name}</h3>
+              <p className="text-4xl font-bold mb-4">
+                {Math.round((categoryScores[dominantCategory.id] || 1) / (CONFIG.QUESTION_COUNT + 1) * 100)}%
+              </p>
+              <p className="text-muted-foreground text-lg leading-relaxed">
+                {dominantCategory.description}
+              </p>
+            </div>
+          </div>
         </div>
+
+        {/* Ethical Framework Breakdown */}
+        <div>
+          <h3 className="text-2xl font-bold text-center mb-8">Your Ethical Framework Distribution</h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {categoryCards.map((card) => (
+              <div 
+                key={card.id}
+                className={`relative flex flex-col items-center p-4 rounded-xl border bg-card/50 backdrop-blur-sm shadow-md transition-all hover:shadow-lg ${
+                  card.id === dominantCategory.name 
+                    ? 'ring-2 ring-primary border-primary bg-primary/5' 
+                    : 'hover:bg-accent/5'
+                }`}
+              >
+                <div className="relative w-full aspect-[2/3] mb-4">
+                  <Image
+                    src={getCategoryImage(card.id)}
+                    alt={card.id}
+                    fill
+                    className="object-cover rounded-lg overflow-hidden"
+                  />
+                </div>
+                <h4 className="font-semibold text-center text-sm mb-1">{card.id}</h4>
+                <p className="text-xl font-bold text-primary">{card.score}%</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Radar Chart Section */}
+        <div>
+          <h3 className="text-2xl font-bold text-center mb-8">Your Moral Compass Visualization</h3>
+          <div className="h-[400px] w-full bg-card/50 backdrop-blur-sm rounded-xl p-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData} {...chartStyles}>
+                <PolarGrid 
+                  gridType="polygon"
+                  stroke="hsl(var(--muted-foreground))"
+                  strokeOpacity={0.2}
+                />
+                <PolarAngleAxis
+                  dataKey="subject"
+                  tick={{ 
+                    fill: 'hsl(var(--foreground))',
+                    fontSize: 14,
+                  }}
+                  stroke="none"
+                />
+                <Radar
+                  name="Ethics Score"
+                  dataKey="score"
+                  stroke={chartColors.stroke}
+                  fill={chartColors.fill}
+                  fillOpacity={0.3}
+                />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Detailed Breakdown */}
+        <div className="bg-card/50 backdrop-blur-sm rounded-xl p-6">
+          <h3 className="font-semibold text-lg mb-4">Detailed Score Breakdown</h3>
+          <div className="space-y-3">
+            {sortedTheoryCategories.map((category) => (
+              <div 
+                key={category.id} 
+                className="flex justify-between items-center p-2 rounded hover:bg-accent/5"
+              >
+                <span className="font-medium">{category.name}</span>
+                <span className="font-mono text-primary font-bold">
+                  {Math.round((categoryScores[category.id] || 1) / (CONFIG.QUESTION_COUNT + 1) * 100)}%
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Action Button */}
         <Button
           onClick={reset}
           variant="outline"
-          className="w-full"
+          className="w-full py-6 text-lg hover:bg-primary hover:text-primary-foreground transition-colors"
         >
-          <RefreshCcw className="mr-2 h-4 w-4" />
-          Start Over
+          <RefreshCcw className="mr-2 h-5 w-5" />
+            Start Over
         </Button>
       </div>
     );

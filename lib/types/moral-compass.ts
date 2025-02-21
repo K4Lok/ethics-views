@@ -1,7 +1,14 @@
+export enum EthicalCategory {
+  OUTCOME = "Outcome-Based Ethics",
+  RULE = "Rule-Based Ethics",
+  CHARACTER = "Character-Based Ethics",
+  SOCIETY = "Society-Based Ethics",
+}
+
 export type DilemmaOption = {
   id: string;
   text: string;
-  category: string;
+  category: EthicalCategory;
   explanation: string;
 };
 
@@ -14,7 +21,7 @@ export type Dilemma = {
 
 export type CategoryScore = {
   id: string;
-  name: string;
+  name: EthicalCategory;
   score: number;
   description: string;
   color: string;
